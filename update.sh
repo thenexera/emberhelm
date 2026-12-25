@@ -503,6 +503,7 @@ main() {
         echo -e "  ${RED}$(id -un) may not change the files in $PWD.${NC} Run the update as the user they belong to."
         exit 1
     fi
+    chmod 700 "$WORK" 2> /dev/null   # it gets copies of the accounts, which are nobody else's business
     if ! take_lock; then
         echo -e "  ${YELLOW}An update is already running.${NC} Wait until it has ended.\n"
         exit 1

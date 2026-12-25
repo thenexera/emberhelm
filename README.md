@@ -177,6 +177,7 @@ Everything that is yours is in one folder, `/opt/emberhelm/.data`. Copy it, and 
 - Sign-in with two-step codes, and a pause after too many wrong passwords.
 - With Docker, every server runs in a container of its own, with its own limits.
 - Files are opened in a way that no link and no archive can lead out of a server's folder.
+- Accounts, keys and worlds lie in a folder that other users of the machine cannot open.
 - Each person sees only what they were given. An activity list keeps who did what.
 - **Set up HTTPS before others use the panel.** Without it, passwords travel readable for everybody on the way.
 

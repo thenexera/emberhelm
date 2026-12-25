@@ -8,7 +8,7 @@ import { Server as SocketServer } from "socket.io";
 import { MAKER, PRODUCT_NAME } from "../shared/brand.js";
 import { ensureFirstOwner } from "./accounts/firstOwner.js";
 import { clearUnfinishedWork } from "./files/backups.js";
-import { DATA, TEMP } from "./files/folders.js";
+import { DATA, TEMP, UPDATES, closeToOthers, makeDataFolder } from "./files/folders.js";
 import { initSFTPServer } from "./files/sftp.js";
 import { serveConsoles } from "./game/consoleFeed.js";
 import { watchForCrashes } from "./game/crashes.js";
@@ -27,6 +27,9 @@ import { takeLead } from "./panel/leader.js";
 import { releaseInterruptedServers } from "./store/interrupted.js";
 import { prepareRecords, tellOfRescues } from "./store/records.js";
 
+for (const [folder, isClosed] of [[DATA, makeDataFolder()], [UPDATES, closeToOthers(UPDATES)]]) {
+  if (!isClosed) console.warn(`Other people on this machine can read the passwords in ${folder}. Close it with: sudo chmod 700 "${folder}"`);
+}
 fs.ensureDirSync(path.join(DATA, "servers"));
 fs.ensureDirSync(TEMP);
 

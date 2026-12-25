@@ -241,6 +241,17 @@ test("the panel's own update", { skip, concurrency: 6 }, async (t) => {
       assert.equal(p.read(".backup/emberhelm_backup_older/.data/users.json"), "from an earlier update");
     }],
 
+    ["nobody else on the machine can read the accounts that it backs up", async () => {
+      if (process.platform === "win32") return; // it has rights of another kind
+      const p = practice(), folder = path.join(p.panel, ".backup");
+      fs.mkdirSync(folder);
+      fs.chmodSync(folder, 0o755); // an earlier version left it like this
+      p.publish("version 2", VERSION_2);
+      const run = await p.update();
+      assert.equal(run.code, 0, run.output);
+      assert.equal((fs.statSync(folder).mode & 0o777).toString(8), "700");
+    }],
+
     ["with nothing new it says so and leaves the panel alone", async () => {
       const p = practice(), commit = p.git("rev-parse", "HEAD");
       const run = await p.update();

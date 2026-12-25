@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import fs from "fs-extra";
 import path from "path";
+import { DATA, makeDataFolder } from "../files/folders.js";
 
 let cachedSecret: string | null = null;
 
@@ -16,10 +17,9 @@ export function getJwtSecret(): string {
   if (own && !EXAMPLES.includes(own)) return own;
   if (cachedSecret) return cachedSecret;
 
-  const dataDir = path.join(process.cwd(), ".data");
-  const secretFile = path.join(dataDir, ".jwt_secret");
+  const secretFile = path.join(DATA, ".jwt_secret");
   try {
-    fs.ensureDirSync(dataDir);
+    makeDataFolder();
     if (fs.existsSync(secretFile)) {
       const stored = fs.readFileSync(secretFile, "utf8").trim();
       if (stored.length >= 32) {

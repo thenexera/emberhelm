@@ -54,6 +54,14 @@ test("a start that fails ends the panel at once", async () => {
   assert.match(fs.readFileSync(path.join(folder, "crash.log"), "utf8"), /something is wrong with this version/);
 });
 
+test("a panel that starts closes its folder, and the copies from updates, to the other people on the machine", { ...linux, timeout: 55_000 }, async () => {
+  const folder = home("open to all"), kept = [".data", ".backup"].map((name) => path.join(folder, name));
+  fs.mkdirSync(kept[1]); // the updater of an earlier version made it
+  for (const place of kept) fs.chmodSync(place, 0o755);
+  await (await start(folder)).isUp();
+  assert.deepEqual(kept.map((place) => (fs.statSync(place).mode & 0o777).toString(8)), ["700", "700"]);
+});
+
 test("the second panel on a folder creates and overwrites nothing when it starts", { timeout: 55_000 }, async () => {
   const folder = home("shared");
   const first = await start(folder);

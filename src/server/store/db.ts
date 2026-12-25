@@ -1,14 +1,14 @@
 import { randomUUID } from "crypto";
 import fs from "fs-extra";
 import path from "path";
+import { DATA, makeDataFolder } from "../files/folders.js";
 import { panelEvents } from "../panel/events.js";
 import { whileLocked } from "./fileLock.js";
 
-const DATA_DIR = path.join(process.cwd(), ".data");
 const fileQueues = new Map<string, Promise<unknown>>();
 
 function enqueueFileOp<T>(filename: string, fn: () => Promise<T>): Promise<T> {
-  const key = path.resolve(DATA_DIR, filename);
+  const key = path.resolve(DATA, filename);
   const prev = fileQueues.get(key) || Promise.resolve();
   const next = prev.catch(() => {}).then(fn);
   const settled = next.then(
@@ -47,7 +47,7 @@ const pause = (ms: number) => new Promise((next) => setTimeout(next, ms));
  * and an error when it cannot be read and nothing can take its place.
  */
 async function load(filename: string): Promise<{ data: any; rescue?: Rescue }> {
-  const filePath = path.join(DATA_DIR, filename);
+  const filePath = path.join(DATA, filename);
   for (let looks = 1; ; looks++) {
     try {
       return { data: await fs.readJson(filePath) };
@@ -67,7 +67,7 @@ async function load(filename: string): Promise<{ data: any; rescue?: Rescue }> {
 const beingRescued = new Set<string>();
 
 export const readJSON = async (filename: string) => {
-  const pending = fileQueues.get(path.resolve(DATA_DIR, filename));
+  const pending = fileQueues.get(path.resolve(DATA, filename));
   if (pending) {
     await pending.catch(() => {});
   }
@@ -115,14 +115,14 @@ async function keepCopy(filePath: string, text: string): Promise<void> {
 
 /** Makes the copy of a record that somebody has changed by hand, or that never had one. */
 export async function renewCopy(filename: string): Promise<void> {
-  const filePath = path.join(DATA_DIR, filename);
+  const filePath = path.join(DATA, filename);
   const [text, copy] = await Promise.all([filePath, copyOf(filePath)].map((file) => fs.readFile(file, "utf8").catch(() => "")));
   if (text !== copy) await keepCopy(filePath, text);
 }
 
 /** Puts a file in place only when it is complete, and leaves nothing behind when the disk is full. */
 async function save(filename: string, data: any, check: () => void, rescue?: Rescue): Promise<void> {
-  const filePath = path.join(DATA_DIR, filename);
+  const filePath = path.join(DATA, filename);
   const tmpPath = `${filePath}.${randomUUID()}.tmp`;
   if (data === undefined) throw new Error(`${inWords(filename)} was not saved: there is nothing to save.`);
   const text = `${JSON.stringify(data, null, 2)}\n`;
@@ -130,7 +130,7 @@ async function save(filename: string, data: any, check: () => void, rescue?: Res
     await fs.writeFile(tmpPath, text);
     if (rescue?.was === "damaged") {
       rescue.aside = `${filename}.damaged-${new Date().toISOString().replace(/[:.]/g, "-")}`;
-      await fs.copyFile(filePath, path.join(DATA_DIR, rescue.aside));
+      await fs.copyFile(filePath, path.join(DATA, rescue.aside));
     }
     check();
     await fs.rename(tmpPath, filePath); // in one step: nobody ever finds the file gone or half written
@@ -146,8 +146,8 @@ async function save(filename: string, data: any, check: () => void, rescue?: Res
 /** One change of a record at a time, over all panels that share this folder. */
 const change = <T>(filename: string, work: (check: () => void) => Promise<T>): Promise<T> =>
   enqueueFileOp(filename, async () => {
-    const filePath = path.join(DATA_DIR, filename);
-    await fs.ensureDir(path.dirname(filePath));
+    const filePath = path.join(DATA, filename);
+    makeDataFolder();
     return whileLocked(filePath, work);
   });
 
