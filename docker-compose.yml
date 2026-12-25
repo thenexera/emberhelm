@@ -1,0 +1,35 @@
+# The panel in a container of its own:   docker compose up -d --build
+# With the developer panel beside it:    docker compose --profile dev up -d --build
+x-panel: &panel
+  build: .
+  restart: unless-stopped
+  volumes:
+    - ./.data:/app/.data
+    - /var/run/docker.sock:/var/run/docker.sock # it makes the containers of the game servers
+
+# All but the last three come from .env beside this file, which does not go into the image.
+x-settings: &settings
+  JWT_SECRET: ${JWT_SECRET:-}
+  PUBLIC_HTTPS_URL: ${PUBLIC_HTTPS_URL:-}
+  DEV_PUBLIC_HTTPS_URL: ${DEV_PUBLIC_HTTPS_URL:-}
+  DEFAULT_RUNTIME: ${DEFAULT_RUNTIME:-docker}
+  EMBERHELM_OWNER_USER: ${EMBERHELM_OWNER_USER:-}
+  EMBERHELM_OWNER_PASS: ${EMBERHELM_OWNER_PASS:-}
+  ENABLE_DOCKER: "true"
+  DOCKER_SOCKET_PATH: /var/run/docker.sock
+  EMBERHELM_HOST_DATA_PATH: ${PWD}/.data
+
+services:
+  emberhelm:
+    <<: *panel
+    container_name: emberhelm
+    ports: ["6767:6767", "6868:6868"]
+    environment: { <<: *settings, NODE_ENV: production, PANEL_TYPE: main, PORT: 6767 }
+
+  emberhelm-dev:
+    <<: *panel
+    container_name: emberhelm-dev
+    profiles: [dev]
+    command: npm run dev
+    ports: ["3000:3000", "6869:6869"]
+    environment: { <<: *settings, NODE_ENV: development, PANEL_TYPE: dev, PORT: 3000 }
