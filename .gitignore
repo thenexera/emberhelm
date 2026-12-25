@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+
+# What the panel keeps while it runs
+.data/
+.backup/
+
+# Of single machines and editors
+.claude/
+.DS_Store
+.vscode/
+.idea/
+__pycache__/

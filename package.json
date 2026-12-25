@@ -1,0 +1,97 @@
+{
+  "name": "emberhelm",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A self-hosted panel for Minecraft and other game servers. Made by Nexera.",
+  "author": "Nexera",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thenexera/emberhelm.git"
+  },
+  "homepage": "https://github.com/thenexera/emberhelm",
+  "bugs": "https://github.com/thenexera/emberhelm/issues",
+  "keywords": [
+    "minecraft",
+    "minecraft-server",
+    "game-server",
+    "game-panel",
+    "server-panel",
+    "docker",
+    "self-hosted",
+    "paper",
+    "velocity",
+    "nexera"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server/index.ts",
+    "build": "vite build && esbuild src/server/index.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "start": "node dist/server.cjs",
+    "createuser": "tsx scripts/createuser.ts",
+    "lint": "tsc --noEmit",
+    "test": "node tests/run.mjs"
+  },
+  "dependencies": {
+    "@firebase/app": "0.16.2",
+    "@firebase/auth": "1.13.6",
+    "@fontsource-variable/geologica": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "adm-zip": "^0.6.0",
+    "archiver": "^8.0.0",
+    "axios": "^1.18.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dockerode": "^5.0.0",
+    "dotenv": "^17.2.3",
+    "express": "^4.22.2",
+    "fs-extra": "^11.3.5",
+    "jsonwebtoken": "^9.0.3",
+    "lucide-react": "^0.546.0",
+    "multer": "^2.2.0",
+    "prismarine-nbt": "^2.8.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-easy-crop": "^6.2.0",
+    "react-router-dom": "^7.18.0",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3",
+    "ssh2": "^1.17.0",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.14",
+    "@types/archiver": "^8.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/dockerode": "^4.0.1",
+    "@types/express": "^4.17.21",
+    "@types/fs-extra": "^11.0.4",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.1.0",
+    "@types/node": "^22.14.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@types/ssh2": "^1.15.5",
+    "@types/yauzl": "^3.4.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "esbuild": "^0.25.0",
+    "pm2": "^7.0.3",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.21.0",
+    "typescript": "~5.8.2",
+    "vite": "^6.4.6"
+  },
+  "overrides": {
+    "readdir-glob": {
+      "minimatch": "^11.0.23"
+    },
+    "pm2": {
+      "semver": "^7.8.6"
+    }
+  }
+}
